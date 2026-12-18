@@ -1,156 +1,500 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Расписание школы</title><style>
-:root{--bg:#f2f4fa;--ink:#1d2433;--mu:#69718a;--gr:#188a4b;--gb:#e2f6ea;--rd:#c93a3a;--rb:#fdeaea;--wn:#b07800;--wb:#fff4d6;--ac:#4353ff;--ln:#e5e8f2}
-*{box-sizing:border-box}body{margin:0;font:15px/1.4 -apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:linear-gradient(135deg,#4353ff,#7a4dff);color:#fff;padding:16px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;font-size:12.5px;opacity:.9}
-nav{display:flex;gap:6px;padding:10px;background:#fff;position:sticky;top:0;z-index:9;overflow-x:auto;box-shadow:0 2px 8px rgba(20,25,60,.08)}
-nav button,.ch{border:1px solid var(--ln);background:#f6f7fc;color:var(--mu);padding:8px 13px;border-radius:999px;font:600 14px inherit;cursor:pointer;white-space:nowrap}
-nav button.on,.ch.on{background:var(--ac);border-color:var(--ac);color:#fff}
-main{padding:14px 10px 50px;max-width:1150px;margin:0 auto}section{display:none}section.on{display:block}
-.ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}.ctl label{font-size:13px;color:var(--mu);font-weight:600}
-select,input{padding:9px 11px;border-radius:10px;border:1px solid #d4d9e6;background:#fff;font-size:15px;color:var(--ink)}input{width:100%;margin-bottom:10px}
-.sum{font-weight:600;margin-bottom:10px}.g{color:var(--gr)}.wn{color:var(--wn)}.ac{color:var(--ac);font-weight:700}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
-.card,.box{background:#fff;border-radius:14px;padding:13px;box-shadow:0 1px 4px rgba(20,25,60,.07);margin-bottom:10px}
-.card{border-top:6px solid #ccc;margin:0}.rn{font-weight:800;font-size:17px}
-.bd{display:inline-block;margin-top:8px;padding:4px 11px;border-radius:999px;font-size:12.5px;font-weight:700}
-.bd.ok{background:var(--gb);color:var(--gr)}.bd.no{background:var(--rb);color:var(--rd)}.bd.wn{background:var(--wb);color:var(--wn)}
-.li{padding:6px 0;border-top:1px dashed var(--ln);margin-top:6px;font-size:14px}
-.sm{color:var(--mu);font-size:12.5px;font-weight:500}.sm2{font-size:13.5px;margin-top:4px}.pad{padding:2px 0 8px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
-.chip{font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:999px;display:inline-flex;gap:5px;align-items:center}
-.chip.ok{background:var(--gb);color:var(--gr)}.chip.no{background:var(--rb);color:var(--rd)}
-.dot{width:9px;height:9px;border-radius:50%;display:inline-block}
-.wins{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-top:8px}
-.win{background:#fff;border-radius:12px;padding:9px 11px;border-left:5px solid #ccc;box-shadow:0 1px 3px rgba(20,25,60,.06)}
-.ban{border-radius:14px;padding:14px;font-weight:700;margin-bottom:10px}.ban.ok{background:var(--gb);color:var(--gr)}.ban.no{background:var(--rb);color:var(--rd)}
-.ban .sm2{color:var(--ink);font-weight:500}
-.dh{font-weight:700;color:var(--ac);padding:9px 2px 5px;display:flex;justify-content:space-between}
-.row{display:flex;gap:9px;align-items:baseline;background:#f8f9fe;border-radius:10px;padding:7px 10px;margin-bottom:5px;font-size:14px}
-.row.wnbg{background:var(--wb)}.fx{flex:1}
-.okbg{background:var(--gb)}.wrap{overflow-x:auto;background:#fff;border-radius:14px;box-shadow:0 1px 4px rgba(20,25,60,.07)}
-table{border-collapse:collapse;width:100%;min-width:860px}th,td{border:1px solid var(--ln);padding:6px;font-size:12.5px;text-align:center}
-th{background:#f6f7fc}td.tm{color:var(--mu);background:#fafbff;font-weight:600;white-space:nowrap}
-td.bz{font-weight:600}td.mt{outline:3px solid var(--ac);outline-offset:-3px}td.cf{outline:3px solid #f0a500;outline-offset:-3px}
-footer{max-width:1150px;margin:0 auto;padding:0 12px 30px;color:var(--mu);font-size:12px}
-</style></head><body>
-<header><h1>📚 Расписание школы</h1><p>3 кабинета · 7 учителей · обновлено 17.11.2026 · накладки кабинетов устранены (↪)</p></header>
-<nav><button data-t="p1" class="on">🚪 Кабинеты</button><button data-t="p2">👩‍🏫 Учителя</button><button data-t="p3">🗓 По дням</button></nav>
-<main>
-<div id="err" style="display:none;background:#fff4d6;padding:12px;border-radius:12px">⚠️ Откройте файл в браузере (Chrome/Safari). <span id="errt"></span></div>
-<section id="p1" class="on">
-<div class="ctl"><label>День</label><select id="rd"></select><label>Время</label><select id="rt"></select></div>
-<div id="rsum" class="sum"></div><div id="rcards" class="cards"></div><div id="rchips" class="chips"></div>
-<div class="box" style="margin-top:12px"><b>🕐 Свободные окна кабинетов в этот день</b><div class="sm">Кабинет свободен, когда в нём нет ни одного занятия (с учётом переносов ↪).</div><div id="rwin" class="wins"></div></div>
-</section>
-<section id="p2">
-<div id="tchips" class="chips"></div>
-<div class="ctl"><label>Проверить на</label><select id="td"></select><select id="tt"></select></div>
-<div id="tstat"></div><div class="box"><b>📅 Расписание учителя на неделю</b><div id="thint" class="sm"></div><div id="tweek"></div></div>
-</section>
-<section id="p3">
-<div id="ginfo"></div><div id="gday" class="chips"></div>
-<input id="gs" placeholder="🔍 Поиск ученика или группы по всей неделе">
-<div class="sm" style="margin-bottom:8px">Цвет ячейки — фактический кабинет. ↪ — занятие перенесено в свободный кабинет (наведите курсор). ⚠️ — накладка.</div>
-<div class="wrap"><div id="gtable"></div></div><div id="gres" style="margin-top:10px"></div>
-</section>
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EngLand · Расписание — помощник администратора</title>
+<style>
+:root{
+  --bg:#f2f4fa; --card:#ffffff; --ink:#1d2433; --muted:#69718a;
+  --green:#188a4b; --green-bg:#e2f6ea; --red:#c93a3a; --red-bg:#fdeaea;
+  --warn:#b07800; --warn-bg:#fff4d6;
+  --accent:#4353ff; --line:#e5e8f2; --radius:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+header{background:linear-gradient(135deg,#4353ff 0%,#7a4dff 100%);color:#fff;padding:18px 16px 16px}
+header h1{margin:0;font-size:21px;display:flex;align-items:center;gap:8px}
+header .sub{margin:5px 0 0;font-size:13px;opacity:.88;line-height:1.4}
+nav.tabs{display:flex;gap:6px;padding:10px 12px;background:#fff;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(20,25,60,.08);overflow-x:auto}
+nav.tabs button{flex:0 0 auto;border:1px solid var(--line);background:#f6f7fc;color:var(--muted);padding:9px 14px;border-radius:999px;font-size:14px;font-weight:600;cursor:pointer;transition:.15s}
+nav.tabs button.active{background:var(--accent);border-color:var(--accent);color:#fff}
+main{padding:16px 12px 60px;max-width:1150px;margin:0 auto}
+.panel{display:none}
+.panel.active{display:block;animation:fade .18s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.controls label{font-size:13px;color:var(--muted);font-weight:600}
+select,input[type=text]{padding:10px 12px;border-radius:10px;border:1px solid #d4d9e6;background:#fff;font-size:15px;color:var(--ink);outline:none}
+select:focus,input:focus{border-color:var(--accent)}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:0 1px 4px rgba(20,25,60,.07);padding:14px;margin-bottom:12px}
+.hint{font-size:13px;color:var(--muted);margin:2px 0 12px;line-height:1.45}
+.summary{font-size:14px;margin-bottom:12px;font-weight:600;line-height:1.6}
+.summary .n-free{color:var(--green)} .summary .n-busy{color:var(--red)}
+/* --- room cards --- */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.roomcard{background:#fff;border-radius:var(--radius);padding:14px;box-shadow:0 1px 4px rgba(20,25,60,.07);border-top:6px solid #ccc}
+.roomcard .rname{font-weight:800;font-size:17px}
+.roomcard .rteachers{color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.4}
+.badge{display:inline-block;margin-top:9px;padding:4px 11px;border-radius:999px;font-size:12.5px;font-weight:700;letter-spacing:.2px}
+.badge.free{background:var(--green-bg);color:var(--green)}
+.badge.busy{background:var(--red-bg);color:var(--red)}
+.badge.conflict{background:var(--warn-bg);color:var(--warn)}
+.lessoninfo{margin-top:9px;font-size:14px;line-height:1.45}
+.lessoninfo .li{padding:6px 0;border-top:1px dashed var(--line)}
+.lessoninfo .who{font-weight:700}
+.lessoninfo .when{color:var(--muted);font-size:12.5px}
+.lessoninfo .tch{color:var(--accent);font-size:12.5px;font-weight:600}
+.freesoon{margin-top:7px;font-size:12.5px;color:var(--muted)}
+.conflictnote{margin-top:7px;font-size:12.5px;color:var(--warn);font-weight:700}
+/* --- teacher strip --- */
+.tstrip{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.tchip{font-size:12.5px;font-weight:600;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid var(--line);display:inline-flex;align-items:center;gap:6px}
+.tchip .dot{width:9px;height:9px;border-radius:50%}
+.tchip.ok{color:var(--green);background:var(--green-bg);border-color:transparent}
+.tchip.no{color:var(--red);background:var(--red-bg);border-color:transparent}
+.tchip .what{font-weight:500;color:var(--ink);opacity:.75}
+/* --- free windows --- */
+.windows{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+.winrow{background:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 1px 3px rgba(20,25,60,.06);border-left:5px solid #ccc}
+.winrow .wt{font-weight:700;font-size:14px}
+.winrow .wl{color:var(--green);font-size:13.5px;margin-top:3px;line-height:1.5}
+.winrow .wl.none{color:var(--muted)}
+/* --- teachers --- */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:999px;font-size:14px;font-weight:600;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:7px}
+.chip .dot{width:10px;height:10px;border-radius:50%}
+.chip.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.status-banner{border-radius:var(--radius);padding:16px;font-size:16px;font-weight:700;margin-bottom:12px;line-height:1.45}
+.status-banner.ok{background:var(--green-bg);color:var(--green)}
+.status-banner.no{background:var(--red-bg);color:var(--red)}
+.status-banner .det{font-weight:500;font-size:14px;margin-top:5px;color:var(--ink);opacity:.85}
+.status-banner .warn{font-weight:600;font-size:13.5px;margin-top:6px;color:var(--warn)}
+.dayhead{font-weight:700;font-size:14px;padding:9px 2px 6px;color:var(--accent);display:flex;justify-content:space-between;align-items:baseline}
+.dayhead .cnt{color:var(--muted);font-weight:500;font-size:12.5px}
+.lesson-row{display:flex;gap:10px;align-items:baseline;padding:8px 10px;border-radius:10px;background:#f8f9fe;margin-bottom:5px;font-size:14px}
+.lesson-row.warnrow{background:var(--warn-bg)}
+.lesson-row .lt{font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+.lesson-row .lw{flex:1}
+.lesson-row .lr{color:var(--muted);font-size:12.5px;white-space:nowrap}
+.empty-day{color:var(--muted);font-size:13px;padding:4px 10px 10px}
+/* --- grid --- */
+.gridwrap{overflow-x:auto;background:#fff;border-radius:var(--radius);box-shadow:0 1px 4px rgba(20,25,60,.07)}
+table.grid{border-collapse:collapse;width:100%;min-width:880px}
+.grid th,.grid td{border:1px solid var(--line);padding:6px 7px;font-size:12.5px;text-align:center;vertical-align:middle}
+.grid thead th{background:#f6f7fc;line-height:1.3}
+.grid thead th.roomh{font-size:14px;font-weight:800}
+.grid thead th small{color:var(--muted);font-weight:600}
+.grid td.time{white-space:nowrap;color:var(--muted);background:#fafbff;font-variant-numeric:tabular-nums;font-weight:600;width:56px}
+.grid td.free{background:#fff}
+.grid td.busy{font-weight:600;line-height:1.3}
+.grid td.busy.conflict{outline:3px solid #f0a500;outline-offset:-3px}
+.grid td.busy.match{outline:3px solid #4353ff;outline-offset:-3px}
+/* --- conflicts & search --- */
+.conf-card{background:var(--warn-bg);border-radius:var(--radius);padding:13px 14px;margin-bottom:12px}
+.conf-card .ct{font-weight:800;color:var(--warn);margin-bottom:8px}
+.conf-item{font-size:13.5px;line-height:1.5;padding:6px 0;border-top:1px solid rgba(176,120,0,.18)}
+.conf-item b{color:var(--ink)}
+.searchrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.searchrow input{flex:1;min-width:200px}
+.results{margin-top:12px}
+.res-item{display:flex;gap:10px;align-items:baseline;background:#fff;border-radius:10px;padding:9px 12px;margin-bottom:6px;box-shadow:0 1px 3px rgba(20,25,60,.06);font-size:14px;flex-wrap:wrap}
+.res-item .d{font-weight:700;color:var(--accent)}
+.res-item .t{font-variant-numeric:tabular-nums;font-weight:600}
+.res-item .w{flex:1;min-width:120px}
+.res-item .r{color:var(--muted);font-size:12.5px}
+footer{max-width:1150px;margin:0 auto;padding:0 14px 30px;color:var(--muted);font-size:12px;line-height:1.5}
+@media (max-width:600px){
+  header h1{font-size:18px}
+  .cards,.windows{grid-template-columns:1fr}
+  main{padding:12px 8px 50px}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>📚 EngLand · Расписание</h1>
+  <p class="sub">18.12.2026 · 7 преподавателей · 102 занятия в неделю · Номера индивидуальных занятий обозначают уроки</p>
+</header>
+
+<nav class="tabs">
+  <button data-tab="rooms" class="active">🚪 Свободные кабинеты</button>
+  <button data-tab="teachers">👩‍🏫 Учителя</button>
+  <button data-tab="grid">🗓 Расписание по дням</button>
+</nav>
+
+<main><div class="hint" style="padding:8px 0 12px">↪ Предложен свободный кабинет на весь урок. Дистанционные занятия не занимают кабинет. Время калининградское.</div>
+  <!-- ============ TAB 1: ROOMS ============ -->
+  <section id="tab-rooms" class="panel active">
+    <div class="controls">
+      <label>День</label>
+      <select id="r-day"></select>
+      <label>Время начала занятия</label>
+      <select id="r-time"></select>
+    </div>
+    <div class="summary" id="r-summary"></div>
+    <div class="cards" id="r-cards"></div>
+    <div class="tstrip" id="r-tstrip"></div>
+    <div class="card" style="margin-top:16px">
+      <div style="font-weight:700;margin-bottom:4px">🕐 Свободные окна кабинетов в этот день</div>
+      <div class="hint" style="margin-bottom:10px">Учтены предложенные переносы между кабинетами. Удобно для записи новых занятий.</div>
+      <div class="windows" id="r-windows"></div>
+    </div>
+  </section>
+
+  <!-- ============ TAB 2: TEACHERS ============ -->
+  <section id="tab-teachers" class="panel">
+    <div class="chips" id="t-chips"></div>
+    <div class="controls">
+      <label>Проверить на:</label>
+      <select id="t-day"></select>
+      <select id="t-time"></select>
+    </div>
+    <div id="t-status"></div>
+    <div class="card">
+      <div style="font-weight:700;margin-bottom:2px">📅 Расписание учителя на неделю</div>
+      <div class="hint" id="t-weekhint"></div>
+      <div id="t-week"></div>
+    </div>
+  </section>
+
+  <!-- ============ TAB 3: GRID ============ -->
+  <section id="tab-grid" class="panel">
+    <div id="g-conflicts"></div>
+    <div class="chips" id="g-days"></div>
+    <div class="searchrow">
+      <input type="text" id="g-search" placeholder="🔍 Поиск по всей неделе · группа или номер занятия">
+    </div>
+    <div class="gridwrap"><div id="g-table"></div></div>
+    <div class="results" id="g-results"></div>
+  </section>
 </main>
-<footer>Источник: Ученики и расписание1 (1).xlsx · обновлено 17.11.2026 · работает без интернета.</footer>
+
+<footer>
+  EngLand · Регулярное расписание на 18.12.2026 · Разовые отмены не учитываются. Данные обновляются вручную.
+</footer>
+
 <script>
-const D={"rooms":["Oxford","Cambridge","London"],"teachers":[["Ирина",0],["Анастасия",1],["Игорь",2],["Виктория",2],["Диана",0],["Ирина Анатольевна",0],["Соня",2]],"lessons":[[0,1,"09:00","10:00","Кузнецова Светлана"],[0,1,"10:00","11:00","группа 2.2"],[0,2,"10:00","11:00","Арина Вовченко"],[0,3,"10:00","11:00","группа 2.3",0],[0,1,"11:00","12:00","Рехванов Ефим"],[0,2,"11:00","12:00","Андрей"],[0,3,"11:00","12:00","Ева",0],[0,2,"12:00","13:00","Миколайчук Маша"],[0,3,"13:00","14:00","Сагателян Адриан"],[0,5,"16:00","17:00","София (дистант)"],[0,1,"17:00","18:00","Сагателян София"],[0,2,"17:00","18:00","Печенкин"],[0,2,"18:00","19:00","Базаркин Никита"],[0,2,"19:00","20:00","группа 10.2"],[1,0,"09:00","10:00","группа 7.2"],[1,2,"10:00","11:00","Арина Вовченко"],[1,3,"10:00","11:00","Сагателян Авраам",0],[1,0,"11:00","12:00","Рыбинцев Федор"],[1,1,"12:00","13:00","группа 6.4"],[1,0,"15:00","16:00","группа 3.1"],[1,3,"15:00","16:00","Макаренко Максим"],[1,0,"16:00","17:00","группа 5.1"],[1,3,"16:00","17:00","Томашов Сергей"],[1,5,"16:00","17:00","София (дистант)",1],[1,0,"17:00","18:00","группа 7.1"],[1,3,"17:00","18:00","Рада"],[1,4,"18:00","19:00","Группа к.2"],[1,5,"18:00","19:00","Анастасия Коваленко",1],[1,6,"19:00","20:00","Гоша"],[2,0,"09:00","10:00","Мазаев Артем"],[2,1,"09:00","10:00","Кузнецова Светлана"],[2,0,"10:00","11:00","группа 6.2"],[2,1,"10:00","11:00","группа 2.2"],[2,3,"10:00","11:00","Дегтяренко Дмитрий"],[2,0,"11:00","12:00","группа 6.3"],[2,3,"11:00","12:00","Дегтяренко Кирилл"],[2,0,"14:00","15:00","Артур Калимулин"],[2,0,"15:00","16:00","Носачева Александра"],[2,1,"15:00","16:00","группа 2.1"],[2,2,"15:00","16:00","группа 10.3"],[2,0,"16:00","17:00","Фрундин Артем"],[2,1,"16:00","17:00","группа 5.3"],[2,3,"16:30","17:30","группа 4.1"],[2,3,"17:30","18:30","Котова Мария"],[2,2,"18:00","19:00","Троицкий Артём",0],[2,6,"18:00","19:00","Арсений",1],[3,0,"09:00","10:00","группа 7.2"],[3,3,"09:00","10:00","Ева"],[3,0,"10:00","11:00","Мазаев Артем"],[3,2,"10:00","11:00","Арина Вовченко"],[3,3,"10:00","11:00","Сагателян Авраам",1],[3,0,"11:00","12:00","Рыбинцев Федор"],[3,2,"11:00","12:00","Андрей"],[3,1,"12:00","13:00","группа 6.4"],[3,2,"12:00","13:00","Миколайчук Маша"],[3,0,"15:00","16:00","группа 3.1"],[3,0,"16:00","17:00","группа 5.1"],[3,3,"16:00","17:00","Томашов"],[3,0,"17:00","18:00","группа 7.1"],[3,1,"17:00","18:00","Сагателян София"],[3,3,"17:00","18:00","Рада"],[3,2,"18:00","19:00","Базаркин Никита"],[3,6,"18:00","19:00","Гоша",0],[3,2,"19:00","20:00","группа 10.2"],[4,0,"09:00","10:00","группа 6.3"],[4,0,"10:00","11:00","группа 6.2"],[4,3,"10:00","11:00","группа 2.3"],[4,3,"11:00","12:00","Журавлева Аня"],[4,3,"13:00","14:00","Сагателян Адриан"],[4,4,"13:30","14:30","Группа к.2"],[4,0,"14:00","15:00","Святослав",1],[4,3,"14:30","15:30","Котова Мария"],[4,0,"15:00","16:00","Носачева Александра"],[4,1,"15:00","16:00","группа 2.1"],[4,3,"15:30","16:30","Макаренко Максим"],[4,0,"16:00","17:00","Фрундин Артем"],[4,1,"16:00","17:00","группа 5.3"],[4,3,"16:30","17:30","группа 4.1"],[4,2,"17:30","18:30","Матвей Галкин"],[4,6,"18:00","19:00","Арсений",0],[4,4,"19:00","20:00","Марина китайский Дистант"],[5,2,"09:00","10:30","группа 10.1"],[5,1,"09:30","11:00","Филинов Платон"],[5,2,"10:30","11:30","Молостова Ариана"],[5,5,"10:30","11:30","Амелия"],[5,1,"11:00","12:00","Рехванов Ефим"],[5,1,"12:00","13:00","Александр Носенков"],[5,2,"12:00","14:00","группа 8.1"],[5,5,"12:00","13:00","Савелий"],[5,1,"13:00","14:00","Давид Якубов"],[5,5,"13:00","14:00","Софья"],[5,1,"14:00","15:00","Аарон Никитин"],[5,2,"14:00","15:00","группа 10.3"],[5,5,"14:00","15:00","Арсений"],[5,5,"15:00","16:00","Анастасия Коваленко"],[6,4,"11:00","12:00","Наталья"],[6,4,"12:00","13:00","Группа к.1"],[6,6,"12:30","13:30","Костя"]]};
-const DAYS=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'],DS=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
-const R=D.rooms,C=['#4353ff','#0e9f6e','#e8590c'];
-const T=D.teachers.map((x,i)=>({i:i,n:x[0],h:x[1]}));
-const L=D.lessons.map(a=>({d:a[0],t:a[1],s:a[2],e:a[3],x:a[4],r:a.length>5?a[5]:D.teachers[a[1]][1]}));
-const mv=l=>l.r!==T[l.t].h;
-const m=t=>Number(t.slice(0,2))*60+Number(t.slice(3));
-const hm=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart(2,'0');
-const slots=d=>{const o=[];for(let x=d>=5?510:540;x<1200;x+=30)o.push(hm(x));return o;};
-const at=(d,t,i)=>L.find(l=>l.d===d&&l.t===i&&l.s<=t&&t<l.e)||null;
-const inR=(d,r,t)=>L.filter(l=>l.d===d&&l.r===r&&l.s<=t&&t<l.e);
-const dayL=(d,i)=>L.filter(l=>l.d===d&&l.t===i).sort((a,b)=>a.s<b.s?-1:1);
-const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-const nm=s=>s.toLowerCase().replace(/ё/g,'е');
-const $=id=>document.getElementById(id);
-function wins(d,f){const o=[],S=slots(d);let st=null;S.forEach((t,i)=>{const b=f(t);if(!b&&st===null)st=t;if(b&&st!==null){o.push(st+'–'+t);st=null;}if(i===S.length-1&&st!==null)o.push(st+'–'+hm(m(t)+30));});return o;}
-const now=new Date(),gd=[6,0,1,2,3,4,5][now.getDay()];
-let gt=slots(gd)[0];
-slots(gd).forEach(t=>{if(m(t)<=now.getHours()*60+now.getMinutes())gt=t;});
-function fillDay(s,v){s.innerHTML=DAYS.map((d,i)=>'<option value="'+i+'"'+(i==v?' selected':'')+'>'+d+'</option>').join('');}
-function fillTime(s,d,v){const S=slots(d);if(S.indexOf(v)<0)v=S[0];s.innerHTML=S.map(t=>'<option'+(t===v?' selected':'')+'>'+t+'</option>').join('');}
-function rooms(){
- const d=Number($('rd').value),t=$('rt').value,info=R.map((r,i)=>({i:i,ls:inR(d,i,t)}));
- $('rsum').innerHTML=DAYS[d]+' · '+t+' — свободно кабинетов: <b class="g">'+info.filter(x=>!x.ls.length).length+'</b> из 3 · свободно учителей: <b class="g">'+T.filter(x=>!at(d,t,x.i)).length+'</b> из 7';
- $('rcards').innerHTML=info.map(o=>{const i=o.i,ls=o.ls;let b;
-  if(!ls.length){const nx=slots(d).filter(x=>x>=t&&inR(d,i,x).length)[0],n0=nx?inR(d,i,nx)[0]:null;
-   b='<span class="bd ok">✓ Свободен</span><div class="sm">'+(n0?'следующее занятие: '+nx+' — '+esc(n0.x)+' ('+esc(T[n0.t].n)+')':'до конца дня свободен')+'</div>';}
-  else{const nf=slots(d).filter(x=>x>=t&&!inR(d,i,x).length)[0];
-   b=(ls.length>1?'<span class="bd wn">⚠️ Накладка: '+ls.length+'</span>':'<span class="bd no">✕ Занят</span>')+ls.map(l=>'<div class="li"><b>'+esc(l.x)+'</b> <span class="sm">'+l.s+'–'+l.e+'</span><br><span class="ac">👩‍🏫 '+esc(T[l.t].n)+'</span>'+(mv(l)?' <span class="ac">↪ из '+R[T[l.t].h]+'</span>':'')+'</div>').join('')+'<div class="sm">'+(nf?'освободится с '+nf:'занят до конца дня')+'</div>';}
-  return '<div class="card" style="border-top-color:'+C[i]+'"><div class="rn" style="color:'+C[i]+'">'+R[i]+'</div>'+b+'</div>';}).join('');
- $('rchips').innerHTML=T.map(x=>{const l=at(d,t,x.i);return '<span class="chip '+(l?'no':'ok')+'"><span class="dot" style="background:'+C[x.h]+'"></span>'+(l?'✕':'✓')+' '+esc(x.n)+(l?' <span class="sm">· '+esc(l.x)+'</span>':'')+'</span>';}).join('');
- $('rwin').innerHTML=R.map((r,i)=>{const w=wins(d,x=>inR(d,i,x).length);return '<div class="win" style="border-left-color:'+C[i]+'"><b>'+r+'</b><div class="'+(w.length?'g':'sm')+'">'+(w.length?w.join(', '):'свободных окон нет')+'</div></div>';}).join('');
+const DATA = {"rooms": [{"name": "Oxford"}, {"name": "Cambridge"}, {"name": "London"}], "teachers": [{"id": "c2", "name": "Ирина", "room": "Oxford"}, {"id": "c3", "name": "Анастасия", "room": "Cambridge"}, {"id": "c4", "name": "Игорь", "room": "London"}, {"id": "c5", "name": "Виктория", "room": "London"}, {"id": "c6", "name": "Диана", "room": "Oxford"}, {"id": "c7", "name": "Ирина Анатольевна", "room": "Oxford"}, {"id": "c8", "name": "Соня", "room": "London"}], "days": {"Понедельник": {"09:00": {"c3": "Инд. №11"}, "09:30": {"c3": "Инд. №11"}, "10:00": {"c3": "Группа 2.2", "c4": "Инд. №21", "c5": "Группа 2.3"}, "10:30": {"c3": "Группа 2.2", "c4": "Инд. №21", "c5": "Группа 2.3"}, "11:00": {"c3": "Инд. №12", "c4": "Инд. №22", "c5": "Инд. №36"}, "11:30": {"c3": "Инд. №12", "c4": "Инд. №22", "c5": "Инд. №36"}, "17:00": {"c3": "Инд. №13", "c4": "Инд. №24"}, "17:30": {"c3": "Инд. №13", "c4": "Инд. №24"}, "12:00": {"c4": "Инд. №23"}, "12:30": {"c4": "Инд. №23"}, "18:00": {"c4": "Инд. №25"}, "18:30": {"c4": "Инд. №25"}, "19:00": {"c4": "Группа 10.2"}, "19:30": {"c4": "Группа 10.2"}, "13:00": {"c5": "Инд. №37"}, "13:30": {"c5": "Инд. №37"}, "14:00": {"c5": "Инд. №38"}, "14:30": {"c5": "Инд. №38"}, "16:00": {"c7": "Инд. №56 (дистант)"}, "16:30": {"c7": "Инд. №56 (дистант)"}}, "Вторник": {"09:00": {"c2": "Группа 7.2"}, "09:30": {"c2": "Группа 7.2"}, "11:00": {"c2": "Инд. №01", "c5": "Инд. №40"}, "11:30": {"c2": "Инд. №01", "c5": "Инд. №40"}, "15:00": {"c2": "Группа 3.1", "c5": "Инд. №41"}, "15:30": {"c2": "Группа 3.1", "c5": "Инд. №41"}, "16:00": {"c2": "Группа 5.1", "c5": "Группа 3.2", "c7": "Инд. №57 (дистант)"}, "16:30": {"c2": "Группа 5.1", "c5": "Группа 3.2", "c7": "Инд. №57 (дистант)"}, "17:00": {"c2": "Группа 7.1", "c4": "Инд. №27"}, "17:30": {"c2": "Группа 7.1", "c4": "Инд. №27"}, "12:00": {"c3": "Группа 6.4"}, "12:30": {"c3": "Группа 6.4"}, "10:00": {"c4": "Инд. №26", "c5": "Инд. №39"}, "10:30": {"c4": "Инд. №26", "c5": "Инд. №39"}, "18:00": {"c6": "Группа к.2", "c7": "Инд. №58"}, "18:30": {"c6": "Группа к.2", "c7": "Инд. №58"}, "19:00": {"c8": "Инд. №64"}, "19:30": {"c8": "Инд. №64"}}, "Среда": {"09:00": {"c2": "Инд. №02", "c3": "Инд. №14"}, "09:30": {"c2": "Инд. №02", "c3": "Инд. №14"}, "10:00": {"c2": "Группа 6.2", "c3": "Группа 2.2", "c5": "Инд. №42"}, "10:30": {"c2": "Группа 6.2", "c3": "Группа 2.2", "c5": "Инд. №42"}, "11:00": {"c2": "Группа 6.3", "c5": "Инд. №43"}, "11:30": {"c2": "Группа 6.3", "c5": "Инд. №43"}, "14:00": {"c2": "Инд. №03", "c5": "Инд. №44"}, "14:30": {"c2": "Инд. №03", "c5": "Инд. №44"}, "15:00": {"c2": "Инд. №04", "c3": "Группа 2.1", "c4": "Группа 10.3"}, "15:30": {"c2": "Инд. №04", "c3": "Группа 2.1", "c4": "Группа 10.3"}, "16:00": {"c2": "Инд. №05", "c3": "Группа 5.3"}, "16:30": {"c2": "Инд. №05", "c3": "Группа 5.3", "c5": "Группа 4.1"}, "18:00": {"c4": "Инд. №28", "c5": "Инд. №45"}, "18:30": {"c4": "Инд. №28"}, "17:00": {"c5": "Группа 4.1"}, "17:30": {"c5": "Инд. №45"}}, "Четверг": {"09:00": {"c2": "Группа 7.2", "c5": "Инд. №46"}, "09:30": {"c2": "Группа 7.2", "c5": "Инд. №46"}, "10:00": {"c2": "Инд. №06", "c4": "Инд. №29", "c5": "Инд. №47"}, "10:30": {"c2": "Инд. №06", "c4": "Инд. №29", "c5": "Инд. №47"}, "11:00": {"c2": "Инд. №07", "c4": "Инд. №30", "c5": "Инд. №48"}, "11:30": {"c2": "Инд. №07", "c4": "Инд. №30", "c5": "Инд. №48"}, "15:00": {"c2": "Группа 3.1", "c5": "Группа 6.5"}, "15:30": {"c2": "Группа 3.1", "c5": "Инд. №49"}, "16:00": {"c2": "Группа 5.1", "c5": "Инд. №49"}, "16:30": {"c2": "Группа 5.1", "c5": "Группа 3.2"}, "17:00": {"c2": "Группа 7.1", "c3": "Инд. №15", "c5": "Группа 3.2"}, "17:30": {"c2": "Группа 7.1", "c3": "Инд. №15", "c5": "Инд. №50"}, "12:00": {"c3": "Группа 6.4", "c4": "Инд. №31"}, "12:30": {"c3": "Группа 6.4", "c4": "Инд. №31"}, "18:00": {"c4": "Инд. №32", "c5": "Инд. №50", "c8": "Инд. №65"}, "18:30": {"c4": "Инд. №32", "c8": "Инд. №65"}, "19:00": {"c4": "Группа 10.2"}, "19:30": {"c4": "Группа 10.2"}, "14:30": {"c5": "Группа 6.5"}}, "Пятница": {"09:00": {"c2": "Группа 6.3"}, "09:30": {"c2": "Группа 6.3"}, "10:00": {"c2": "Группа 6.2", "c5": "Группа 2.3"}, "10:30": {"c2": "Группа 6.2", "c5": "Группа 2.3"}, "14:00": {"c2": "Инд. №08", "c6": "Группа к.2"}, "14:30": {"c2": "Инд. №08", "c5": "Инд. №53"}, "15:00": {"c2": "Инд. №09", "c3": "Группа 2.1", "c5": "Инд. №53"}, "15:30": {"c2": "Инд. №09", "c3": "Группа 2.1"}, "16:00": {"c2": "Инд. №10", "c3": "Группа 5.3"}, "16:30": {"c2": "Инд. №10", "c3": "Группа 5.3", "c5": "Группа 4.1"}, "17:00": {"c4": "Инд. №33", "c5": "Группа 4.1"}, "17:30": {"c4": "Инд. №33"}, "18:00": {"c4": "Инд. №34"}, "18:30": {"c4": "Инд. №34"}, "11:00": {"c5": "Инд. №51"}, "11:30": {"c5": "Инд. №51"}, "13:00": {"c5": "Инд. №52"}, "13:30": {"c5": "Инд. №52", "c6": "Группа к.2"}, "19:00": {"c6": "Инд. №54 (дистант)"}, "19:30": {"c6": "Инд. №54 (дистант)"}}, "Суббота": {"09:30": {"c3": "Инд. №16", "c4": "Группа 10.1"}, "10:00": {"c3": "Инд. №16", "c4": "Группа 10.1"}, "10:30": {"c3": "Инд. №16", "c4": "Инд. №35", "c7": "Инд. №59"}, "11:00": {"c3": "Инд. №17", "c4": "Инд. №35", "c7": "Инд. №59"}, "11:30": {"c3": "Инд. №17"}, "12:00": {"c3": "Инд. №18", "c4": "Группа 8.1", "c7": "Инд. №60"}, "12:30": {"c3": "Инд. №18", "c4": "Группа 8.1", "c7": "Инд. №60"}, "13:00": {"c3": "Инд. №19", "c4": "Группа 8.1", "c7": "Инд. №61"}, "13:30": {"c3": "Инд. №19", "c4": "Группа 8.1", "c7": "Инд. №61"}, "14:00": {"c3": "Инд. №20", "c4": "Группа 10.3", "c7": "Инд. №62"}, "14:30": {"c3": "Инд. №20", "c4": "Группа 10.3", "c7": "Инд. №62"}, "09:00": {"c4": "Группа 10.1"}, "15:00": {"c7": "Инд. №63"}, "15:30": {"c7": "Инд. №63"}}, "Воскресенье": {"11:00": {"c6": "Инд. №55"}, "11:30": {"c6": "Инд. №55"}, "12:00": {"c6": "Группа к.1"}, "12:30": {"c6": "Группа к.1", "c8": "Инд. №66"}, "13:00": {"c8": "Инд. №66"}}}, "moves": {"Четверг|c4|18:00": "Oxford", "Четверг|c4|18:30": "Oxford", "Пятница|c4|17:00": "Oxford", "Пятница|c4|17:30": "Oxford", "Понедельник|c5|10:00": "Oxford", "Понедельник|c5|10:30": "Oxford", "Понедельник|c5|11:00": "Oxford", "Понедельник|c5|11:30": "Oxford", "Вторник|c5|10:00": "Oxford", "Вторник|c5|10:30": "Oxford", "Среда|c5|17:30": "Oxford", "Среда|c5|18:00": "Oxford", "Четверг|c5|10:00": "Cambridge", "Четверг|c5|10:30": "Cambridge", "Четверг|c5|11:00": "Cambridge", "Четверг|c5|11:30": "Cambridge", "Пятница|c6|13:30": "Cambridge", "Пятница|c6|14:00": "Cambridge", "Пятница|c6|19:00": "Онлайн", "Пятница|c6|19:30": "Онлайн", "Понедельник|c7|16:00": "Онлайн", "Понедельник|c7|16:30": "Онлайн", "Вторник|c7|16:00": "Онлайн", "Вторник|c7|16:30": "Онлайн", "Вторник|c7|18:00": "Cambridge", "Вторник|c7|18:30": "Cambridge", "Четверг|c8|18:00": "Cambridge", "Четверг|c8|18:30": "Cambridge"}};
+const DAYS = ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота','Воскресенье'];
+const DAYS_SHORT = {'Понедельник':'Пн','Вторник':'Вт','Среда':'Ср','Четверг':'Чт','Пятница':'Пт','Суббота':'Сб','Воскресенье':'Вс'};
+const ROOM_COLORS = {'Oxford':'#4353ff','Cambridge':'#0e9f6e','London':'#e8590c'};
+const PALETTE = ['#4353ff','#0e9f6e','#e8590c','#7048e8','#0ca5c9','#d6336c','#f08c00'];
+const OPEN = {'Суббота':'08:30','Воскресенье':'08:30'};
+const CLOSE = '20:00';
+const MALE = new Set(['Игорь']);
+
+const ROOMS = DATA.rooms.map(r=>r.name);
+const roomColor = {}; ROOMS.forEach((rn,i)=>roomColor[rn]=ROOM_COLORS[rn]||PALETTE[i%PALETTE.length]);
+const teacherById = {}; DATA.teachers.forEach(t=>teacherById[t.id]=t);
+function roomTeachers(room){ return DATA.teachers.filter(t=>t.room===room); }
+// columns ordered: grouped by room
+const COLS = DATA.teachers.slice().sort((a,b)=>ROOMS.indexOf(a.room)-ROOMS.indexOf(b.room));
+function tf(name){ const m=MALE.has(name); return { free:m?'свободен':'свободна', busy:m?'занят':'занята', till:m?'занят до конца дня':'занята до конца дня' }; }
+
+function slotsFor(day){
+  const start = OPEN[day] || '09:00';
+  const out=[]; let [h,m]=start.split(':').map(Number);
+  const [ch,cm]=CLOSE.split(':').map(Number);
+  while(h*60+m < ch*60+cm){ out.push(String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')); m+=30; if(m===60){m=0;h++;} }
+  return out;
 }
-let cur=0;
-function tchips(){
- $('tchips').innerHTML=T.map(x=>'<button class="ch '+(x.i===cur?'on':'')+'" data-i="'+x.i+'"><span class="dot" style="background:'+C[x.h]+'"></span>'+esc(x.n)+' <span class="sm">· '+R[x.h]+'</span></button>').join('');
- document.querySelectorAll('#tchips .ch').forEach(b=>b.onclick=()=>{cur=Number(b.dataset.i);tchips();teach();});
+function plus30(t){ let [h,m]=t.split(':').map(Number); m+=30; if(m>=60){m-=60;h++;} return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0'); }
+function lessonAt(day,tid,time){ const d=DATA.days[day]; return (d && d[time] && d[time][tid]) || null; }
+function lessonsFor(day,tid){   // merged blocks of one teacher
+  const slots=slotsFor(day), out=[]; let cur=null;
+  slots.forEach((t,idx)=>{
+    const txt=lessonAt(day,tid,t);
+    if(txt && cur && cur.text===txt && cur.endIdx===idx-1){ cur.endIdx=idx; }
+    else { if(cur) out.push(fin(cur)); cur = txt? {text:txt,startIdx:idx,endIdx:idx} : null; }
+  });
+  if(cur) out.push(fin(cur));
+  function fin(c){ return {text:c.text,start:slots[c.startIdx],end:plus30(slots[c.endIdx])}; }
+  return out;
 }
-function teach(){
- const d=Number($('td').value),t=$('tt').value,x=T[cur],l=at(d,t,cur);
- if(l){const nf=slots(d).filter(s=>s>=t&&!at(d,s,cur))[0];
-  $('tstat').innerHTML='<div class="ban no">⛔ '+esc(x.n)+' — занят(а) ('+DS[d]+' '+t+')<div class="sm2">'+esc(l.x)+', '+l.s+'–'+l.e+', кабинет <b>'+R[l.r]+'</b>'+(mv(l)?' <span class="ac">↪ перенесено из '+R[x.h]+'</span>':'')+(nf?' · освободится с '+nf:' · до конца дня')+'</div></div>';}
- else{const oth=inR(d,x.h,t),w=wins(d,s=>at(d,s,cur));
-  $('tstat').innerHTML='<div class="ban ok">✅ '+esc(x.n)+' — свободен/свободна ('+DS[d]+' '+t+')<div class="sm2">'+(oth.length?'⚠️ Но кабинет '+R[x.h]+' занят: '+oth.map(o=>esc(T[o.t].n)+' — '+esc(o.x)+' ('+o.s+'–'+o.e+')').join('; '):'Кабинет '+R[x.h]+' тоже свободен.')+'</div><div class="sm2">Свободные окна: '+(w.length?w.join(', '):'нет')+'</div></div>';}
- let tot=0,h='';
- DAYS.forEach((dn,di)=>{const ls=dayL(di,cur),hrs=ls.reduce((s,l)=>s+(m(l.e)-m(l.s))/60,0);tot+=hrs;
-  h+='<div class="dh">'+dn+'<span class="sm">'+(ls.length?ls.length+' зан. · '+hrs+' ч':'')+'</span></div>';
-  if(!ls.length){h+='<div class="sm pad">Нет занятий</div>';return;}
-  ls.forEach(l=>{const par=[];for(let s=m(l.s);s<m(l.e);s+=30)inR(di,l.r,hm(s)).forEach(o=>{if(o.t!==cur)par.push(T[o.t].n+': '+o.x);});
-   h+='<div class="row'+(par.length?' wnbg':'')+'"><b>'+l.s+'–'+l.e+'</b> <span class="fx">'+esc(l.x)+(mv(l)?' <span class="ac">↪ из '+R[x.h]+'</span>':'')+(par.length?' <span class="wn">⚠️ '+esc(Array.from(new Set(par)).join('; '))+'</span>':'')+'</span> <span style="color:'+C[l.r]+';font-weight:700">'+R[l.r]+'</span></div>';});});
- $('thint').textContent=x.n+' — основной кабинет '+R[x.h]+'. За неделю: '+tot+' ч. ↪ — занятие перенесено в другой кабинет.';
- $('tweek').innerHTML=h;
+function blockAtT(day,tid,time){
+  return lessonsFor(day,tid).find(l=> l.start<=time && time<l.end) || null;
 }
-let gday=gd;
-const ORD=T.slice().sort((a,b)=>a.h-b.h);
-function gdays(){
- $('gday').innerHTML=DAYS.map((d,i)=>'<button class="ch '+(i===gday?'on':'')+'" data-d="'+i+'">'+d+'</button>').join('');
- document.querySelectorAll('#gday .ch').forEach(b=>b.onclick=()=>{gday=Number(b.dataset.d);gdays();grid();});
+function room(d,k,t){return DATA.moves[d+'|'+k+'|'+t]||teacherById[k].room}
+function label(d,k,t){const r=room(d,k,t);return r===teacherById[k].room||r==='Онлайн'?r:'↪ '+r}
+roomColor['Онлайн']='#7048e8';
+function lessonsAtRoom(day,room,time){   // all lessons in physical room at slot
+  const out=[];
+  DATA.teachers.filter(t=>(DATA.moves[day+"|"+t.id+"|"+time]||t.room)===room).forEach(t=>{
+    const b=blockAtT(day,t.id,time);
+    if(b) out.push({teacher:t.name,text:b.text,start:b.start,end:b.end});
+  });
+  return out;
 }
-function grid(){
- const q=nm($('gs').value.trim()),S=slots(gday),skip={};
- let h='<table><thead><tr><th rowspan="2">Время</th>'+R.map((r,i)=>'<th colspan="'+T.filter(x=>x.h===i).length+'" style="color:'+C[i]+';border-bottom:2px solid '+C[i]+'">'+r+'</th>').join('')+'</tr><tr>'+ORD.map(x=>'<th class="sm">'+esc(x.n)+'</th>').join('')+'</tr></thead><tbody>';
- S.forEach(t=>{h+='<tr><td class="tm">'+t+'</td>';
-  ORD.forEach(x=>{if(skip[x.i]>0){skip[x.i]--;return;}
-   const l=at(gday,t,x.i);
-   if(!l){h+='<td></td>';return;}
-   let n=1;const i0=S.indexOf(t);
-   while(i0+n<S.length&&at(gday,S[i0+n],x.i)===l)n++;
-   skip[x.i]=n-1;
-   const mt=q&&nm(l.x).indexOf(q)>=0,cf=inR(gday,l.r,t).length>1;
-   h+='<td rowspan="'+n+'" class="bz'+(mt?' mt':'')+(cf&&!mt?' cf':'')+'" style="background:'+C[l.r]+'14;border-left:4px solid '+C[l.r]+'"'+(mv(l)?' title="Перенесено: '+R[x.h]+' → '+R[l.r]+'"':'')+'>'+(cf&&!mt?'⚠️ ':'')+(mv(l)?'↪ ':'')+esc(l.x)+'</td>';});
-  h+='</tr>';});
- $('gtable').innerHTML=h+'</tbody></table>';
- if(!q){$('gres').innerHTML='';return;}
- const res=[];
- DAYS.forEach((dn,di)=>L.filter(l=>l.d===di&&nm(l.x).indexOf(q)>=0).sort((a,b)=>a.s<b.s?-1:1).forEach(l=>res.push(l)));
- $('gres').innerHTML=res.length?'<div class="sum">Найдено занятий: '+res.length+'</div>'+res.map(l=>'<div class="row"><b class="ac">'+DS[l.d]+'</b> <b>'+l.s+'–'+l.e+'</b> <span class="fx">'+esc(l.x)+'</span> <span class="sm">'+R[l.r]+(mv(l)?' ↪':'')+' · '+esc(T[l.t].n)+'</span></div>').join(''):'<div class="card sm">Ничего не найдено.</div>';
+function roomBusy(day,room,time){ return lessonsAtRoom(day,room,time).length>0; }
+function nextRoomFree(day,room,time){
+  const slots=slotsFor(day);
+  for(let i=Math.max(0,slots.indexOf(time)); i<slots.length; i++){ if(!roomBusy(day,room,slots[i])) return slots[i]; }
+  return null;
 }
-function info(){
- const ms=L.filter(mv).sort((a,b)=>a.d-b.d||(a.s<b.s?-1:1)),cf=[];
- DAYS.forEach((dn,di)=>R.forEach((r,ri)=>slots(di).forEach(t=>{const ls=inR(di,ri,t);if(ls.length>1)cf.push('<div class="li sm2"><b>'+DS[di]+' '+t+' · '+r+'</b>: '+ls.map(l=>esc(T[l.t].n)+' — '+esc(l.x)).join(' ⇄ ')+'</div>');})));
- $('ginfo').innerHTML='<div class="box '+(cf.length?'':'okbg')+'"><b class="'+(cf.length?'wn':'g')+'">'+(cf.length?'⚠️ Накладки: '+cf.length:'✅ Накладок кабинетов нет')+'</b>'+cf.join('')+'<div class="sm2">Перенесено в свободные кабинеты: <b>'+ms.length+'</b> занятий (↪). Время и учитель не менялись.</div>'+ms.map(l=>'<div class="li sm2"><b>'+DS[l.d]+' '+l.s+'–'+l.e+'</b> · '+esc(l.x)+' ('+esc(T[l.t].n)+'): <s>'+R[T[l.t].h]+'</s> → <b style="color:'+C[l.r]+'">'+R[l.r]+'</b></div>').join('')+'<div class="li sm">Амелия, Софья и Савелий — ученики Ирины Анатольевны, из расписания Сони (Сб) удалены.</div></div>';
+function nextRoomEvent(day,room,time){
+  const slots=slotsFor(day);
+  for(const s of slots){ if(s<=time) continue; if(roomBusy(day,room,s)) return s; }
+  return null;
 }
-function boot(){
- document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));document.querySelectorAll('main>section').forEach(x=>x.classList.remove('on'));b.classList.add('on');$(b.dataset.t).classList.add('on');});
- fillDay($('rd'),gd);fillTime($('rt'),gd,gt);
- $('rd').onchange=()=>{fillTime($('rt'),Number($('rd').value),$('rt').value);rooms();};
- $('rt').onchange=rooms;
- fillDay($('td'),gd);fillTime($('tt'),gd,gt);
- $('td').onchange=()=>{fillTime($('tt'),Number($('td').value),$('tt').value);teach();};
- $('tt').onchange=teach;
- $('gs').oninput=grid;
- tchips();gdays();info();rooms();teach();grid();
+function nextTeacherFree(day,tid,time){
+  const slots=slotsFor(day);
+  for(let i=Math.max(0,slots.indexOf(time)); i<slots.length; i++){ if(!lessonAt(day,tid,slots[i])) return slots[i]; }
+  return null;
 }
-try{boot();}catch(e){$('err').style.display='block';$('errt').textContent=e.message;}
-</script></body></html>
+function freeWindowsSlots(day, busyFn){
+  const slots=slotsFor(day), wins=[]; let start=null;
+  slots.forEach((t,idx)=>{
+    const busy=busyFn(t);
+    if(!busy && start===null) start=t;
+    if(busy && start!==null){ wins.push(start+'–'+t); start=null; }
+    if(idx===slots.length-1 && start!==null){ wins.push(start+'–'+plus30(t)); start=null; }
+  });
+  return wins;
+}
+function roomFreeWindows(day,room){ return freeWindowsSlots(day, t=>roomBusy(day,room,t)); }
+function teacherFreeWindows(day,tid){ return freeWindowsSlots(day, t=>!!lessonAt(day,tid,t)); }
+function parallelWarn(day,tid,l){   // other teachers of same room busy during block l
+  const me=teacherById[tid];
+  const others=DATA.teachers.filter(x=>x.id!==tid);
+  const det=[]; let s=l.start;
+  while(s<l.end){
+    others.forEach(o=>{ const b=blockAtT(day,o.id,s); if(b && room(day,tid,s)!=="Онлайн" && room(day,tid,s)===room(day,o.id,s)) det.push(o.name+': '+b.text); });
+    s=plus30(s);
+  }
+  return det.length? [...new Set(det)] : null;
+}
+function allConflicts(){   // room double-bookings, merged into ranges
+  const res=[];
+  DAYS.forEach(day=>{
+    const slots=slotsFor(day);
+    ROOMS.forEach(rn=>{
+      let cur=null;
+      slots.forEach((t,idx)=>{
+        const ls=lessonsAtRoom(day,rn,t);
+        const key = ls.length>1 ? ls.map(x=>x.teacher+'|'+x.text).sort().join(';') : null;
+        if(key && cur && cur.key===key && slots.indexOf(cur.start)+cur.n===idx){ cur.n++; cur.end=plus30(t); }
+        else { if(cur) res.push(fin(cur)); cur = key? {day,room:rn,start:t,end:plus30(t),key,n:1,ls}:null; }
+      });
+      if(cur) res.push(fin(cur));
+      function fin(c){ return c; }
+    });
+  });
+  return res;
+}
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const norm = s => s.toLowerCase().replace(/томашев/g,'томашов').replace(/ё/g,'е').trim();
+
+/* ---------- defaults: today + current time ---------- */
+function defaults(){
+  const now=new Date(Date.now()+7200000);
+  const map=[6,0,1,2,3,4,5];
+  const day=DAYS[map[now.getUTCDay()]];
+  const mins=now.getUTCHours()*60+now.getUTCMinutes();
+  const slots=slotsFor(day);
+  let time=slots[0];
+  for(const s of slots){ const [h,m]=s.split(':').map(Number); if(h*60+m<=mins) time=s; }
+  return {day,time};
+}
+const DEF=defaults();
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('nav.tabs button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('nav.tabs button').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.getElementById('tab-'+b.dataset.tab).classList.add('active');
+  });
+});
+function fillDaySel(sel,def){ DAYS.forEach(d=>{ const o=document.createElement('option'); o.value=o.textContent=d; if(d===def)o.selected=true; sel.appendChild(o); }); }
+function fillTimeSel(sel,day,val){
+  sel.innerHTML='';
+  slotsFor(day).forEach(t=>{ const o=document.createElement('option'); o.value=o.textContent=t; if(t===val)o.selected=true; sel.appendChild(o); });
+  if(!sel.value) sel.value=slotsFor(day)[0];
+}
+
+/* ---------- TAB 1: rooms ---------- */
+const rDay=document.getElementById('r-day'), rTime=document.getElementById('r-time');
+fillDaySel(rDay,DEF.day); fillTimeSel(rTime,rDay.value,DEF.time);
+rDay.addEventListener('change',()=>{ fillTimeSel(rTime,rDay.value,rTime.value); renderRooms(); });
+rTime.addEventListener('change',renderRooms);
+
+function renderRooms(){
+  const day=rDay.value, time=rTime.value;
+  const items=ROOMS.map(rn=>({rn, ls:lessonsAtRoom(day,rn,time)}));
+  const free=items.filter(x=>!x.ls.length);
+  const conf=items.filter(x=>x.ls.length>1);
+  let tFree=0; DATA.teachers.forEach(t=>{ if(!lessonAt(day,t.id,time)) tFree++; });
+  document.getElementById('r-summary').innerHTML =
+    `${day} · ${time} — <span class="n-free">свободно кабинетов: ${free.length}</span> из ${ROOMS.length}` +
+    (conf.length? ` · <span style="color:var(--warn)">⚠️ накладки: ${conf.length}</span>`:'') +
+    `<br>Учителей свободно: <span class="n-free">${tFree}</span> из ${DATA.teachers.length}`;
+  const sorted = items.slice().sort((a,b)=>a.ls.length-b.ls.length);
+  document.getElementById('r-cards').innerHTML = sorted.map(({rn,ls})=>{
+    const col=roomColor[rn];
+    const tnames=roomTeachers(rn).map(t=>esc(t.name)).join(', ');
+    let body;
+    if(!ls.length){
+      const ne=nextRoomEvent(day,rn,time);
+      let nxt='до конца дня свободен';
+      if(ne){ const b=lessonsAtRoom(day,rn,ne)[0]; nxt=`следующее занятие: ${ne} — ${esc(b.text)} (${esc(b.teacher)})`; }
+      body=`<span class="badge free">✓ Свободен</span><div class="freesoon">${nxt}</div>`;
+    }else{
+      const badge = ls.length>1 ? `<span class="badge conflict">⚠️ Накладка: ${ls.length} занятия одновременно</span>`
+                                : `<span class="badge busy">✕ Занят</span>`;
+      const list = ls.map(l=>`<div class="li"><span class="who">${esc(l.text)}</span> <span class="when">${l.start}–${l.end}</span><br><span class="tch">👩‍🏫 ${esc(l.teacher)}</span></div>`).join('');
+      const nf=nextRoomFree(day,rn,time);
+      body=badge+`<div class="lessoninfo">${list}</div><div class="freesoon">${nf? 'кабинет освободится с '+nf : 'занят до конца дня'}</div>`;
+    }
+    return `<div class="roomcard" style="border-top-color:${col}">
+      <div class="rname" style="color:${col}">${esc(rn)}</div>
+      <div class="rteachers">Основной кабинет для преподавателей — ${tnames}</div>${body}</div>`;
+  }).join('');
+  // teacher strip
+  document.getElementById('r-tstrip').innerHTML =
+    `<span style="font-size:13px;color:var(--muted);font-weight:600;align-self:center;margin-right:2px">Учителя в это время:</span>` +
+    DATA.teachers.map(t=>{
+      const b=blockAtT(day,t.id,time);
+      return b? `<span class="tchip no"><span class="dot" style="background:${roomColor[room(day,t.id,time)]}"></span>✕ ${esc(t.name)} <span class="what">· ${esc(b.text)} · ${label(day,t.id,time)}</span></span>`
+              : `<span class="tchip ok"><span class="dot" style="background:${roomColor[t.room]}"></span>✓ ${esc(t.name)}</span>`;
+    }).join('');
+  // free windows per room
+  document.getElementById('r-windows').innerHTML = ROOMS.map(rn=>{
+    const w=roomFreeWindows(day,rn);
+    return `<div class="winrow" style="border-left-color:${roomColor[rn]}">
+      <div class="wt">${esc(rn)}</div>
+      <div class="wl ${w.length?'':'none'}">${w.length? w.join(', ') : 'свободных окон нет'}</div></div>`;
+  }).join('');
+}
+renderRooms();
+
+/* ---------- TAB 2: teachers ---------- */
+const tDay=document.getElementById('t-day'), tTime=document.getElementById('t-time');
+fillDaySel(tDay,DEF.day); fillTimeSel(tTime,tDay.value,DEF.time);
+let curTeacher=DATA.teachers[0].id;
+function renderTeacherChips(){
+  document.getElementById('t-chips').innerHTML = COLS.map(t=>
+    `<button class="chip ${t.id===curTeacher?'active':''}" data-id="${t.id}">
+      <span class="dot" style="background:${t.id===curTeacher?'#fff':roomColor[t.room]}"></span>${esc(t.name)} <span style="opacity:.65;font-weight:500">· ${esc(t.room)}</span></button>`).join('');
+  document.querySelectorAll('#t-chips .chip').forEach(b=>b.addEventListener('click',()=>{ curTeacher=b.dataset.id; renderTeacherChips(); renderTeacher(); }));
+}
+tDay.addEventListener('change',()=>{ fillTimeSel(tTime,tDay.value,tTime.value); renderTeacher(); });
+tTime.addEventListener('change',renderTeacher);
+
+function renderTeacher(){
+  const day=tDay.value, time=tTime.value, t=teacherById[curTeacher], f=tf(t.name);
+  const blk=blockAtT(day,t.id,time);
+  const st=document.getElementById('t-status');
+  if(blk){
+    const nf=nextTeacherFree(day,t.id,time);
+    st.innerHTML=`<div class="status-banner no">⛔ ${esc(t.name)} — ${f.busy} (${DAYS_SHORT[day]} в ${time})
+      <div class="det">${esc(blk.text)}, ${blk.start}–${blk.end}, ${label(day,t.id,time)}${nf? ' · освободится с '+nf : ' · '+f.till}</div></div>`;
+  }else{
+    const others=lessonsAtRoom(day,t.room,time);
+    const wins=teacherFreeWindows(day,t.id);
+    let det=`Кабинет ${esc(t.room)} тоже свободен в это время.`;
+    let warn='';
+    if(others.length){
+      warn=`<div class="warn">⚠️ Но кабинет ${esc(t.room)} в это время занят: ${others.map(o=>esc(o.teacher)+' — '+esc(o.text)+` (${o.start}–${o.end})`).join('; ')}. Для занятия в своём кабинете выберите другое время или другой кабинет.</div>`;
+      det='';
+    }
+    st.innerHTML=`<div class="status-banner ok">✅ ${esc(t.name)} — ${f.free} (${DAYS_SHORT[day]} в ${time})
+      ${det?`<div class="det">${det}</div>`:''}${warn}
+      <div class="det">Свободные окна в этот день: ${wins.length? wins.join(', ') : 'нет'}</div></div>`;
+  }
+  let total=0, html='';
+  DAYS.forEach(d=>{
+    const ls=lessonsFor(d,t.id);
+    const hrs=ls.reduce((s,l)=>{
+      const m=x=>{const[h,mm]=x.split(':').map(Number);return h*60+mm;};
+      return s+(m(l.end)-m(l.start))/60;},0);
+    total+=hrs;
+    html+=`<div class="dayhead"><span>${d}</span><span class="cnt">${ls.length? ls.length+' зан. · '+hrs+' ч':''}</span></div>`;
+    if(!ls.length){ html+=`<div class="empty-day">Нет занятий</div>`; return; }
+    ls.forEach(l=>{
+      const pw=parallelWarn(d,t.id,l);
+      html+=`<div class="lesson-row ${pw?'warnrow':''}"><span class="lt">${l.start}–${l.end}</span>
+        <span class="lw">${esc(l.text)}${pw? ` <span title="${esc(pw.join('; '))}" style="color:var(--warn);font-weight:700">⚠️ кабинет занят параллельно (${esc(pw.join('; '))})</span>`:''}</span>
+        <span class="lr">${label(d,t.id,l.start)}</span></div>`;
+    });
+  });
+  document.getElementById('t-weekhint').textContent = `${t.name} — основной кабинет ${t.room}. Всего за неделю: ${total} ч.`;
+  document.getElementById('t-week').innerHTML=html;
+}
+renderTeacherChips(); renderTeacher();
+
+/* ---------- TAB 3: grid + conflicts + search ---------- */
+let gDay=DEF.day;
+function renderDayChips(){
+  document.getElementById('g-days').innerHTML = DAYS.map(d=>
+    `<button class="chip ${d===gDay?'active':''}" data-d="${d}">${d} (${DAYS_SHORT[d]})</button>`).join('');
+  document.querySelectorAll('#g-days .chip').forEach(b=>b.addEventListener('click',()=>{ gDay=b.dataset.d; renderDayChips(); renderGrid(); }));
+}
+function renderConflicts(){
+  const cs=allConflicts();
+  const box=document.getElementById('g-conflicts');
+  if(!cs.length){ box.innerHTML=''; return; }
+  box.innerHTML=`<div class="conf-card"><div class="ct">⚠️ Накладки в расписании: ${cs.length} — в одном кабинете два занятия одновременно</div>`+
+    cs.map(c=>{
+      const remote = c.ls.some(l=>norm(l.text).includes('дистант'));
+      return `<div class="conf-item"><b>${DAYS_SHORT[c.day]} ${c.start}–${c.end} · ${esc(c.room)}</b>: `+
+        c.ls.map(l=>`${esc(l.teacher)} — ${esc(l.text)}`).join('  ⇄  ')+
+        (remote? ` <span style="color:var(--muted)">(есть дистанционное занятие — возможно, кабинет не мешает)</span>`:'')+`</div>`;
+    }).join('')+`</div>`;
+}
+const gSearch=document.getElementById('g-search');
+gSearch.addEventListener('input',()=>{ renderGrid(); renderSearch(); });
+
+function renderGrid(){
+  const q=norm(gSearch.value);
+  const slots=slotsFor(gDay);
+  let html=`<table class="grid"><thead><tr><th rowspan="2">Время</th>`;
+  ROOMS.forEach(rn=>{
+    const n=roomTeachers(rn).length;
+    html+=`<th colspan="${n}" class="roomh" style="color:${roomColor[rn]};border-bottom:2px solid ${roomColor[rn]}">${esc(rn)}</th>`;
+  });
+  html+=`</tr><tr>`;
+  COLS.forEach(c=>{ html+=`<th><small>${esc(c.name)}</small></th>`; });
+  html+=`</tr></thead><tbody>`;
+  const span={};
+  slots.forEach(t=>{
+    html+=`<tr><td class="time">${t}</td>`;
+    COLS.forEach(tc=>{
+      if(span[tc.id]>0){ span[tc.id]--; return; }
+      const txt=lessonAt(gDay,tc.id,t);
+      if(txt){
+        let n=1; const idx=slots.indexOf(t);
+        while(idx+n<slots.length && lessonAt(gDay,tc.id,slots[idx+n])===txt) n++;
+        span[tc.id]=n-1;
+        const match=q && norm(txt).includes(q);
+        const actual=room(gDay,tc.id,t); const conf=actual!=="Онлайн" && lessonsAtRoom(gDay,actual,t).length>1;
+        const cls=['busy']; if(match)cls.push('match'); if(conf&&!match)cls.push('conflict');
+        html+=`<td rowspan="${n}" class="${cls.join(' ')}" style="background:${roomColor[actual]}14;border-left:4px solid ${roomColor[actual]}">${conf&&!match?'⚠️ ':''}${esc(txt)}<br><small>${label(gDay,tc.id,t)}</small></td>`;
+      } else html+=`<td class="free"></td>`;
+    });
+    html+=`</tr>`;
+  });
+  html+=`</tbody></table>`;
+  document.getElementById('g-table').innerHTML=html;
+}
+function renderSearch(){
+  const q=norm(gSearch.value);
+  const box=document.getElementById('g-results');
+  if(!q){ box.innerHTML=''; return; }
+  const res=[];
+  DAYS.forEach(d=>DATA.teachers.forEach(t=>lessonsFor(d,t.id).forEach(l=>{
+    if(norm(l.text).includes(q)) res.push({d,l,t});
+  })));
+  if(!res.length){ box.innerHTML=`<div class="card" style="color:var(--muted)">Ничего не найдено по запросу «${esc(gSearch.value)}»</div>`; return; }
+  box.innerHTML=`<div class="summary">Найдено занятий: ${res.length}</div>`+res.map(({d,l,t})=>
+    `<div class="res-item"><span class="d">${DAYS_SHORT[d]}</span><span class="t">${l.start}–${l.end}</span>
+     <span class="w">${esc(l.text)}</span>
+     <span class="r">${label(d,t.id,l.start)} · ${esc(t.name)}</span></div>`).join('');
+}
+renderDayChips(); renderConflicts(); renderGrid();
+</script>
+</body>
+</html>
